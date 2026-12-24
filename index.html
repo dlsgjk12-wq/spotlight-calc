@@ -20,7 +20,7 @@ small,.sub{font-size:14px;color:var(--sub)}
 <style>
 .hero{background:var(--sky);color:var(--on);padding-block:28px 32px;text-align:center}
 .hero h1{font-size:30px}.face p{margin:0;font-weight:500}.face .big{font-size:clamp(56px,18vw,84px);font-variant-numeric:tabular-nums;margin:4px 0 6px}.face{margin-top:22px}
-#r3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:300px;margin:0 auto}#r3:empty{display:none}#r3 span{font-size:14px}#r3 b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#r3{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-width:360px;margin:0 auto}#r3:empty{display:none}#r3 span{font-size:14px}#r3 b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 .lv{height:10px;max-width:420px;margin:16px auto 0;border-radius:5px;background:#ffffff8c;overflow:hidden}.lv i{display:block;height:100%;background:var(--on);border-radius:5px}
 </style>
 <header class="band hero"><div class="in">
@@ -54,7 +54,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 .days .s,.days .e{font-weight:700;color:var(--on)}.days .s::before,.days .e::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--sky)}.days .n{position:relative}
 .days .now .n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
 .q{margin:16px 0 8px;font-weight:500;font-size:15px}.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.two2{grid-template-columns:repeat(2,minmax(0,1fr))}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .chips span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;font-size:14px;line-height:1.25}
 .chips small{display:block;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.chips :checked+span small{color:var(--on)}.chips :checked+span{background:var(--sky);border-color:var(--sky);color:var(--on)}.chips :focus-visible+span{outline:3px solid var(--mid);outline-offset:2px}
 [hidden]{display:none!important}
@@ -75,6 +75,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 <p class="q">멤버십 남은 일수</p><div class="g"><label class="f">다이아 멤버십<input type="number" inputmode="numeric" id="r1m" min="0" max="99" value="0"></label><label class="f">응원 멤버십<input type="number" inputmode="numeric" id="r2m" min="0" max="99" value="0"></label></div>
 <label class="ck" style="margin-top:6px"><input type="checkbox" id="m3">이번 달 핵심 업무 계획 구매함</label>
 <p class="q">첫 충전인 다이아</p><div class="chips three" id="fc"></div>
+<p class="q">무료 다이아도 넣을까요?</p><div class="chips two2"><label><input type="checkbox" id="x1"><span>이벤트 보상<small>포인트·첫 클리어·스탬프</small></span></label><label><input type="checkbox" id="x2"><span>일일·주간 보상<small>포토·별빛·솔로·길드·공유</small></span></label></div>
 </fieldset>
 <fieldset><legend>이벤트 기간</legend>
 <div class="ends"><button type="button" id="bs"></button><button type="button" id="be"></button></div>
@@ -95,7 +96,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 .buy{background:var(--soft)}.buy ul,.why ul{list-style:none;margin:0;padding:0}
 .buy li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:500}
 .buy li span:last-child,.why li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.buy li span:first-child{flex:1}.buy li span:last-child{flex:none}.buy .big{font-size:44px;margin:14px 0 4px}.buy p{margin:6px 0}
+.buy li span:first-child{flex:1}.buy li span:last-child{flex:none}.buy em{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--sub)}.buy em i{font-style:normal;display:inline-block;white-space:nowrap;margin-right:4px}.buy em i+i::before{content:'+';margin-right:4px}.buy em b{font-weight:500}.sum{margin-top:6px;font-weight:500}.sum em{font-size:15px}.buy .big{font-size:44px;margin:14px 0 4px}.buy p{margin:6px 0}
 .st{display:grid;grid-template-columns:3.2em 1fr 5.6em;gap:10px;align-items:center;padding:9px 0}
 .st b{font-weight:700}.st i{display:block;height:14px;background:var(--soft);border-radius:6px;overflow:hidden}.st u{display:block;height:100%;background:var(--mid)}.st.ok u{background:var(--sky)}
 .st span{text-align:right;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -114,7 +115,8 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 </div></section>
 <script>{
 const $=i=>document.getElementById(i),n=x=>Math.round(x).toLocaleString('ko-KR');
-const G=[['명함',3e5],['1돌',6e5],['2돌',105e4],['3돌',15e5],['풀돌',21e5]];
+// 이름, 목표 포인트, 그 구간의 포인트 보상 다이아
+const G=[['명함',3e5,100],['1돌',6e5,700],['2돌',105e4,1000],['3돌',15e5,1200],['풀돌',21e5,1800]];
 $('goals').innerHTML=G.map((g,i)=>`<label><input type="radio" name="goal" id="g${i}" value="${i}"${i==4?' checked':''}>${g[0]}</label>`).join('');
 // 가격, 첫 충전 총 개수, 유료분, 재구매 총 개수, 재구매 최대 횟수
 const SH=[[1500,150,125,125,7],[12000,1638,1000,1319,2],[30000,4300,2500,3400,1],[60000,8640,5000,6820,2],[88000,13542,7342,10442,1],[149000,23931,12435,18183,6]];
@@ -126,12 +128,13 @@ const ITEMS=s=>[
  // 멤버십은 1회 30일, 합계 99일까지. 핵심 업무 계획은 달마다 1번
  ...(s.q1?[['다이아 멤버십',7500,420+150*(Math.min(s.pk,s.d1+30)-Math.min(s.pk,s.d1)),420,1],['다이아 멤버십',7500,420,420,s.q1-1]]:[]),
  ['응원 멤버십',30000,1640,1640,s.q2],['핵심 업무 계획',14000,1000,0,s.q3],
- ...SH.filter(x=>s['f'+x[0]]).map(x=>[n(x[0])+'원 다이아 (첫 충전)',x[0],x[1],x[2],1]),
+ ...SH.filter(x=>s['f'+x[0]]).map(x=>['(첫충전) '+n(x[0])+'원 다이아',x[0],x[1],x[2],1]),
  ...SH.map(x=>[n(x[0])+'원 다이아',x[0],x[3],x[2],x[4]]),
  ['프리미엄 패키지',88000,12000,0,1],['스피드업 패키지',30000,3700,0,2],['서포트 패키지',7500,920,0,3]];
-const num=['pt','cur','free','paid','fans','mp','r1m','r2m'],chk=['m3','td',...SH.map(x=>'f'+x[0])];
+const num=['pt','cur','free','paid','fans','mp','r1m','r2m'],chk=['m3','x1','x2','td',...SH.map(x=>'f'+x[0])];
 // 날짜는 모두 한국 시간 기준 'YYYY-MM-DD'
 const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),add=(d,k)=>iso(Date.parse(d)+k*DAY),diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),today=()=>iso(Date.now()+9*36e5);
+const ST={1:20,6:30,11:50},SF=[2,10]; // 스탬프 다이아, 부채 5개를 받는 날
 let S=add(today(),1),E=add(S,11),cm=S.slice(0,7),pick='s';
 const vals=()=>{const o={};num.forEach(k=>o[k]=$(k).value);chk.forEach(k=>o[k]=$(k).checked);o.goal=document.querySelector('[name=goal]:checked').value;o.start=S;o.end=E;return o};
 const put=o=>{if(o.mem&&!('r1m' in o))o.r1m=30;if(o.m2&&!('r2m' in o))o.r2m=30;num.forEach(k=>k in o&&($(k).value=o[k]));chk.forEach(k=>k in o&&($(k).checked=o[k]));if($('g'+o.goal))$('g'+o.goal).checked=true;if(/^\d{4}-\d\d-\d\d$/.test(o.start)){S=o.start;E=/^\d{4}-\d\d-\d\d$/.test(o.end)&&o.end>=S?o.end:add(S,11);cm=S.slice(0,7)}};
@@ -148,14 +151,22 @@ const parse=o=>{const s={...o};num.forEach(k=>{const e=$(k),v=Math.floor(+o[k])|
  const mo=d=>+d.slice(0,4)*12+ +d.slice(5,7),from=s.before?S:t;s.q3=s.over?0:Math.max(0,mo(E)-mo(from)+1-(s.m3&&mo(from)==mo(t)?1:0));
  // 진행 중이면 오늘 생일은 이미 받은 것으로 본다
  s.bn=[];if(!s.over)for(let d=s.before?S:add(t,1);d<=E;d=add(d,1))s.bn.push(...BD.filter(x=>x[0]==d.slice(5)).map(x=>x[1]));
- s.inc=350*s.bn.length;return s};
+ // 매주 보상은 월요일 초기화. 진행 중이면 이번 주 것은 이미 받은 것으로 본다
+ let w=0;if(!s.over)for(let d=s.before?S:add(t,1),f=s.before;d<=E;d=add(d,1)){if(f||new Date(d).getUTCDay()==1)w++;f=false}
+ s.reg=s.x2?[130*s.pk,350*w,150*Math.min(s.pk,s.d1)]:[0,0,0];s.inc=350*s.bn.length+s.reg[0]+s.reg[1]+s.reg[2];return s};
 function need(s,gi,packs){
  const goal=G[gi][1],left=Math.max(0,goal-s.cur),runs=Math.ceil(left/s.p),mp=runs*3;
+ const has=x=>!s.over&&x>=s.day&&x<=s.len,stF=s.x1?SF.reduce((a,x)=>a+(has(x)?5:0),0):0;
  const nat=s.mp+Math.floor(s.hrs/2);
- const base=Math.max(0,mp-nat-s.fans),usePk=Math.min(packs,Math.floor(base/20)),after=base-usePk*20;
+ const base=Math.max(0,mp-nat-s.fans-stF),usePk=Math.min(packs,Math.floor(base/20)),after=base-usePk*20;
  let bf=0,dia=after*20;
  for(let i=0;i<6;i++){const tot=s.sp+dia+usePk*200;bf=[[1e3,2],[2e3,3],[3500,5],[7e3,6],[12e3,10]].reduce((a,x)=>a+(s.sp<x[0]&&tot>=x[0]?x[1]:0),0);dia=Math.max(0,after-bf)*20}
- return{left,runs,mp,nat,bf,usePk,net:dia+usePk*200}}
+ const net=dia+usePk*200,ev=[0,0,0];
+ if(s.x1&&left){let prev=0;G.slice(0,gi+1).forEach(g=>{ev[0]+=g[2]*Math.min(1,Math.max(0,(g[1]-s.cur)/(g[1]-prev)));prev=g[1]});
+  // 첫 클리어 20개씩. S+ 보상은 덱마다 달라서 넣지 않는다
+  const todo=Math.max(0,10-Math.floor(s.cur/s.p));ev[0]=Math.floor(ev[0]);ev[1]=todo*20;
+  ev[2]=Object.entries(ST).reduce((a,[x,v])=>a+(has(+x)?v:0),0)+(s.sp<100&&s.sp+net>=100?100:0)}
+ return{left,runs,mp,nat,stF,bf,usePk,net,ev,get:ev.reduce((a,x)=>a+x,0)}}
 function cheapest(items,short,paidNeed){
  const U=500,C=Math.min(5000,Math.ceil(short/80*1000/U)+100),L=Math.ceil(paidNeed/100),W=L+1,best=new Int32Array((C+1)*W).fill(-1),from=[];best[0]=0;
  const copies=items.flatMap((it,i)=>Array(it[4]).fill(i));
@@ -166,10 +177,10 @@ function cheapest(items,short,paidNeed){
   return{cost:x*U,list:Object.entries(cnt).map(([i,q])=>[items[i],q])}}
  return null}
 function plan(s,gi){
- const own=s.free+s.paid+s.inc,can=Math.min(s.pk,Math.floor(s.paid/200)),out=[];
- for(const k of new Set([can,s.pk])){const r=need(s,gi,k),short=r.net-own,pn=Math.max(0,r.usePk*200-s.paid);
+ const have=s.free+s.paid+s.inc,can=Math.min(s.pk,Math.floor(s.paid/200)),out=[];
+ for(const k of new Set([can,s.pk])){const r=need(s,gi,k),short=r.net-r.get-have,pn=Math.max(0,r.usePk*200-s.paid);
   if(short<=0&&pn<=0)out.push({r,short,cost:0,list:[]});else{const c=cheapest(ITEMS(s),Math.max(0,short),pn);if(c)out.push({r,short,...c})}}
- const best=out.sort((a,b)=>a.cost-b.cost||a.r.net-b.r.net)[0];return{own,base:best?best.r:need(s,gi,can),best}}
+ const best=out.sort((a,b)=>a.cost-b.cost||a.r.net-b.r.net)[0],base=best?best.r:need(s,gi,can);return{own:have+base.get,base,best}}
 const lab=d=>{const x=new Date(d);return`${x.getUTCMonth()+1}월 ${x.getUTCDate()}일 (${'일월화수목금토'[x.getUTCDay()]})`};
 function cal(){
  const[y,m]=cm.split('-').map(Number),f=cm+'-01',off=new Date(f).getUTCDay(),N=new Date(Date.UTC(y,m,0)).getUTCDate(),t=today();
@@ -178,7 +189,13 @@ function cal(){
  $('days').innerHTML=Array.from({length:N},(_,i)=>{const d=add(f,i),inn=d>=S&&d<=E;
   return`<button type="button" data-d="${d}" class="${inn?'in1':''}${d==S?' s':''}${d==E?' e':''}${d==t?' now':''}"${i?'':` style="grid-column:${off+1}"`} aria-label="${lab(d)}${d==S?', 시작일':d==E?', 종료일':inn?', 이벤트 기간':''}${d==t?', 오늘':''}"><span class="n">${i+1}</span></button>`}).join('')}
 const mv=k=>{const[y,m]=cm.split('-').map(Number);cm=iso(Date.UTC(y,m-1+k,1)).slice(0,7);cal()};
-const daily=B=>B.r.usePk?`<li><span>매일 일일 패키지 ${B.r.usePk}번</span><span>유료 ${n(B.r.usePk*200)}개</span></li>`:'';
+// 상품에서 얻는 것 [이름, 개수]
+const gain=(it,q)=>{const k=it[0],f=(...a)=>a.filter(x=>x[1]).map(([t,v])=>[t,v*q]);
+ return k=='프리미엄 패키지'?f(['무료 다이아',1000],['부채',550]):k=='스피드업 패키지'?f(['무료 다이아',800],['부채',145]):k=='서포트 패키지'?f(['무료 다이아',120],['부채',40]):
+ k=='다이아 멤버십'?[...f(['유료 다이아',420]),['매일 무료 다이아',150]]:k=='응원 멤버십'?[...f(['유료 다이아',1640]),['매일 더블 카드',15]]:k=='핵심 업무 계획'?f(['무료 다이아',1000],['티켓',10]):f(['유료 다이아',it[3]],['무료 다이아',it[2]-it[3]])};
+const show=l=>`<em>${l.map(([t,v])=>`<i>${t} <b>${n(v)}</b></i>`).join('')}</em>`;
+const sum=B=>{const m={};B.list.forEach(([it,q])=>gain(it,q).forEach(([t,v])=>{if(!t.startsWith('매일'))m[t]=(m[t]||0)+v}));if(B.r.usePk)m['부채']=(m['부채']||0)+B.r.usePk*20;return Object.entries(m)};
+const daily=B=>B.r.usePk?`<li><span>매일 일일 패키지 × ${B.r.usePk}번${show([['부채',B.r.usePk*20]])}</span><span>유료 ${n(B.r.usePk*200)}개</span></li>`:'';
 // 입력칸 모양만 갱신 (계산은 계산하기를 누를 때)
 function ui(s){cal();$('wtd').hidden=s.before||s.over;$('left').textContent=s.over?'종료된 기간이에요.':'';
  SH.forEach(x=>$('c'+x[0]).textContent=n(s['f'+x[0]]?x[1]:x[3])+'개')}
@@ -188,11 +205,11 @@ function draw(){
  
  $('r1').textContent=!r.left?`${g} 포인트 달성`:short>0?`${g}까지 부족한 다이아`:`${g} 하고 남는 다이아`;
  $('r2').textContent=n(Math.abs(short));
- $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>`;
+ $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>${s.x1||s.x2?`<span>받을 다이아<b>${n(s.inc+r.get)}</b></span>`:''}`;
  const f=r.net?Math.min(1,P.own/r.net):1;$('lv').style.width=f*100+'%';
  const B=P.best;
  $('buy').innerHTML=!B?'<p>살 수 있는 상품으로는 채울 수 없어요.</p>':!B.cost?`<ul>${daily(B)}</ul><div class="big">추가 결제 없음</div>`:
-  `<ul>${Object.values(B.list.reduce((m,[it,q])=>{m[it[0]]?m[it[0]][1]+=q:m[it[0]]=[it,q];return m},{})).sort((a,b)=>b[0][1]-a[0][1]).map(([it,q])=>`<li><span>${it[0]}${q>1?` ${q}개`:''}</span><span>${n(it[1]*q)}원</span></li>`).join('')}${daily(B)}</ul><div class="big">${n(B.cost)}원</div>`;
+  `<ul>${Object.values(B.list.reduce((m,[it,q])=>{m[it[0]]?m[it[0]][1]+=q:m[it[0]]=[it,q];return m},{})).sort((a,b)=>b[0][1]-a[0][1]).map(([it,q])=>`<li><span>${it[0]}${q>1?` × ${q}개`:''}${show(gain(it,q))}</span><span>${n(it[1]*q)}원</span></li>`).join('')}${daily(B)}</ul><div class="big">${n(B.cost)}원</div><div class="sum"><span>모두 사면 받는 것</span>${show(sum(B))}</div>`;
  // 오늘(시작 전이면 시작일)부터 종료일까지 똑같이 나눈 누적 목표
  const d0=s.before?S:today(),D=diff(d0,E)+1,goal=G[gi][1],man=x=>(Math.ceil(x/1000)/10).toLocaleString('ko-KR')+'만';
  $('ds').hidden=s.over||!r.left;
@@ -201,10 +218,12 @@ function draw(){
   $('dl').innerHTML=Array.from({length:D},(_,i)=>{const d=add(d0,i),x=new Date(d);return`<li><span>${x.getUTCMonth()+1}/${x.getUTCDate()} ${'일월화수목금토'[x.getUTCDay()]}</span><b>${man(Math.min(goal,s.cur+r.left*(i+1)/D))}</b></li>`}).join('')}
  $('steps').innerHTML=G.map((x,i)=>{const q=plan(s,i),w=q.base.net?Math.min(100,q.own/q.base.net*100):100;return`<div class="st${w>=100?' ok':''}"><b>${x[0]}</b><i><u style="width:${w}%"></u></i><span>${!q.base.left?'달성':n(q.base.net)+'개'}<br>${!q.best?'한도 초과':q.best.cost?'+'+n(q.best.cost)+'원':'가능'}</span></div>`}).join('');
  const op=[...document.querySelectorAll('#why details')].map(x=>x.open),chg=(r.net-r.usePk*200)/20;
- const Q=[['필요한 MP',n(r.mp),[[`스케줄 ${n(r.runs)}회 × 3MP`,n(r.mp)],['현재 + 자연 회복',n(Math.min(r.nat,r.mp))],['가진 부채',n(s.fans)],['다이아 소비 보너스 부채',n(r.bf)],[`일일 패키지 ${r.usePk}번의 부채`,n(r.usePk*20)],['다이아로 채울 MP',n(chg)]]],
+ const Q=[['필요한 MP',n(r.mp),[[`스케줄 ${n(r.runs)}회 × 3MP`,n(r.mp)],['현재 + 자연 회복',n(Math.min(r.nat,r.mp))],['가진 부채',n(s.fans)],['다이아 소비 보너스 부채',n(r.bf)],...(r.stF?[['스탬프 부채',n(r.stF)]]:[]),[`일일 패키지 ${r.usePk}번의 부채`,n(r.usePk*20)],['다이아로 채울 MP',n(chg)]]],
   ['필요한 다이아',n(r.net),[[`MP 충전 ${n(chg)} × 20개`,n(chg*20)],[`일일 패키지 ${r.usePk}번 × 200개`,n(r.usePk*200)]]],
   ['가진 다이아',(s.free+s.paid?'−':'')+n(s.free+s.paid),[['무료',n(s.free)],['유료',n(s.paid)]]],
-  ['기간 중 생일 다이아',(s.inc?'−':'')+n(s.inc),s.bn.length?s.bn.map(x=>[x,'350']):[['기간 중 생일 없음','0']]]];
+  ['기간 중 생일 다이아',(s.bn.length?'−':'')+n(350*s.bn.length),s.bn.length?s.bn.map(x=>[x,'350']):[['기간 중 생일 없음','0']]],
+  ...(s.x1?[['이벤트 보상','−'+n(r.get),[['포인트 보상',n(r.ev[0])],['첫 클리어',n(r.ev[1])],['스탬프·소비 보너스',n(r.ev[2])]]]]:[]),
+  ...(s.x2?[['일일·주간 보상','−'+n(s.reg[0]+s.reg[1]+s.reg[2]),[['일일 콘텐츠',n(s.reg[0])],['길드·공유 보상',n(s.reg[1])],...(s.reg[2]?[['이용 중인 다이아 멤버십',n(s.reg[2])]]:[])]]]:[])];
  $('why').innerHTML=Q.map(([t,v,l],i)=>`<details${op[i]?' open':''}><summary><span>${t}</span><b>${v}</b></summary><ul>${l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul></details>`).join('')+`<div class="tot"><span>${short>0?'부족한 다이아':'남는 다이아'}</span><b>${n(Math.abs(short))}</b></div>`;
  return o}
 const K='sched-calc-v3',DEF=vals(),save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
