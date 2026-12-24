@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>특별스케줄 계산기</title>
+<meta name="claude:search" content="한국 서버 앙상블스타즈 특별스케줄 이벤트의 다이아 계산기. 1회 포인트, 목표 돌파, 보유 다이아와 부채, 남은 시간을 넣으면 필요한 다이아와 부족분, 가장 싼 구매 조합을 보여준다. 하늘색 머리말에 결과 숫자가 크게 보이는 단순한 휴대폰용 페이지. 풀돌 계산기, MP 계산기.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12202a);--ink:light-dark(#1d3442,#eaf6fd);--soft:light-dark(#eaf6fd,#1d3341);--line:light-dark(#cfe6f3,#34505f);--sub:light-dark(#567080,#a9c4d2);--sky:#9ad7f5;--mid:light-dark(#4fb3e3,#6fc4ee);--on:#1d3442}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.big{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:27px;margin-bottom:16px}
+.band{padding:32px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+small,.sub{font-size:14px;color:var(--sub)}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--sky);color:var(--on);padding-block:28px 32px;text-align:center}
+.hero h1{font-size:30px}.face p{margin:0;font-weight:500}.face .big{font-size:clamp(56px,18vw,84px);font-variant-numeric:tabular-nums;margin:4px 0 6px}.face{margin-top:22px}
+#r3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:300px;margin:0 auto}#r3:empty{display:none}#r3 span{font-size:14px}#r3 b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.lv{height:10px;max-width:420px;margin:16px auto 0;border-radius:5px;background:#ffffff8c;overflow:hidden}.lv i{display:block;height:100%;background:var(--on);border-radius:5px}
+</style>
+<header class="band hero"><div class="in">
+<h1>특별스케줄 계산기</h1>
+<div class="face" aria-live="polite"><p id="r1"></p><div class="big" id="r2"></div><p id="r3"></p></div>
+<div class="lv"><i id="lv"></i></div>
+</div></header>
+
+<style>
+form{display:grid;gap:28px}
+fieldset{border:0;margin:0;padding:0}legend{font:400 27px/1.1 Jua,sans-serif;padding:0;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+label.f{display:block;font-weight:500;font-size:15px}label.f[hidden]{display:none}
+input[type=number],select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;font:500 17px "IBM Plex Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid var(--sky);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.seg label{position:relative;display:grid;place-items:center;min-height:48px;font-weight:700;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg label:has(:checked){background:var(--sky);color:var(--on)}.seg label:has(:focus-visible){outline:3px solid var(--mid);outline-offset:-4px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--mid)}
+button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radius:10px;background:none;color:var(--ink);font:500 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.act{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:16px}.act button{min-height:52px}#go{background:var(--sky);color:var(--on);font-weight:700;font-size:18px}
+.old .face,.old .lv,.old #ds,.old .buy .in,.old .two-col{opacity:.35}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ends button{padding:6px 12px;text-align:left;line-height:1.35;border-color:var(--line)}.ends b{display:block}.ends [aria-pressed=true]{border-color:var(--mid);background:var(--soft)}
+.cal{max-width:300px;margin:auto;border-radius:14px;overflow:hidden;background:var(--soft)}
+.ch{display:flex;align-items:center;justify-content:space-between;background:var(--sky);color:var(--on)}.ch b{font:400 18px/1 Jua,sans-serif}.ch button{width:44px;padding:0;border:0;color:var(--on);font-size:22px;line-height:1}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;padding:0 6px}.wk{font-size:13px;color:var(--sub);padding-block:6px 2px}.wk span:first-child{color:var(--sub)}
+.days{row-gap:2px;padding-bottom:8px}
+.days button{position:relative;height:34px;min-height:0;padding:0 0 3px;border:0;border-radius:0;background:none;font-size:15px;font-variant-numeric:tabular-nums}
+.days .in1{background:light-dark(#cdeafa,#2c5063)}.days .s{border-radius:17px 0 0 17px}.days .e{border-radius:0 17px 17px 0}.days .s.e{border-radius:17px}
+.days .s,.days .e{font-weight:700;color:var(--on)}.days .s::before,.days .e::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:var(--sky)}.days .n{position:relative}
+.days .now .n{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:700}
+.q{margin:16px 0 8px;font-weight:500;font-size:15px}.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;font-size:14px;line-height:1.25}
+.chips small{display:block;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.chips :checked+span small{color:var(--on)}.chips :checked+span{background:var(--sky);border-color:var(--sky);color:var(--on)}.chips :focus-visible+span{outline:3px solid var(--mid);outline-offset:2px}
+[hidden]{display:none!important}
+@media(min-width:860px){form{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+</style>
+<section class="band" style="padding-top:36px"><div class="in">
+<form id="fm" novalidate>
+<fieldset><legend>목표와 덱</legend>
+<div class="seg" id="goals"></div>
+<div class="g"><label class="f">1회 포인트<input type="number" inputmode="numeric" id="pt" min="100" max="9999" value="1800"></label>
+<label class="f">현재 누적 포인트<input type="number" inputmode="numeric" id="cur" min="0" value="0"></label></div>
+</fieldset>
+<fieldset><legend>지금 가진 것</legend><div class="g">
+<label class="f">무료 다이아<input type="number" inputmode="numeric" id="free" min="0" value="0"></label>
+<label class="f">유료 다이아<input type="number" inputmode="numeric" id="paid" min="0" value="0"></label>
+<label class="f">부채<input type="number" inputmode="numeric" id="fans" min="0" value="0"></label>
+<label class="f">현재 MP<input type="number" inputmode="numeric" id="mp" min="0" value="20"></label></div>
+<p class="q">멤버십 남은 일수</p><div class="g"><label class="f">다이아 멤버십<input type="number" inputmode="numeric" id="r1m" min="0" max="99" value="0"></label><label class="f">응원 멤버십<input type="number" inputmode="numeric" id="r2m" min="0" max="99" value="0"></label></div>
+<label class="ck" style="margin-top:6px"><input type="checkbox" id="m3">이번 달 핵심 업무 계획 구매함</label>
+<p class="q">첫 충전인 다이아</p><div class="chips three" id="fc"></div>
+</fieldset>
+<fieldset><legend>이벤트 기간</legend>
+<div class="ends"><button type="button" id="bs"></button><button type="button" id="be"></button></div>
+<div class="cal"><div class="ch"><button type="button" id="pm" aria-label="이전 달">‹</button><b id="mt" aria-live="polite"></b><button type="button" id="nm" aria-label="다음 달">›</button></div>
+<div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="days" id="days"></div>
+</div>
+<p id="left" class="sub" style="margin:6px 0"></p>
+<label class="ck" id="wtd"><input type="checkbox" id="td">오늘 일일 패키지 구매함</label>
+<div class="act"><button type="button" id="rs">처음 값으로</button><button type="submit" id="go">계산하기</button></div>
+</fieldset>
+</form></div></section>
+
+<style>
+.dv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.dv b{font:400 44px/1.1 Jua,sans-serif}.dv span{color:var(--sub)}
+#dl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+#dl li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}#dl b{font-weight:700}
+.two-col{display:grid;gap:36px}@media(min-width:860px){.two-col{grid-template-columns:1fr 1fr}}
+.buy{background:var(--soft)}.buy ul,.why ul{list-style:none;margin:0;padding:0}
+.buy li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:500}
+.buy li span:last-child,.why li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.buy li span:first-child{flex:1}.buy li span:last-child{flex:none}.buy .big{font-size:44px;margin:14px 0 4px}.buy p{margin:6px 0}
+.st{display:grid;grid-template-columns:3.2em 1fr 5.6em;gap:10px;align-items:center;padding:9px 0}
+.st b{font-weight:700}.st i{display:block;height:14px;background:var(--soft);border-radius:6px;overflow:hidden}.st u{display:block;height:100%;background:var(--mid)}.st.ok u{background:var(--sky)}
+.st span{text-align:right;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.why details{border-bottom:1.5px solid var(--line)}
+.why summary{display:flex;align-items:center;gap:10px;min-height:60px;cursor:pointer;list-style:none;font-weight:500}.why summary::-webkit-details-marker{display:none}
+.why summary::before{content:"";flex:none;width:8px;height:8px;border:solid var(--mid);border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}.why [open] summary::before{transform:rotate(45deg)}
+.why summary span{flex:1}.why summary b{font:400 23px/1 Jua,sans-serif;white-space:nowrap}
+.why li{display:flex;justify-content:space-between;gap:14px;padding:5px 0 5px 20px;font-size:15px;color:var(--sub)}.why ul{padding-bottom:12px}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:14px;background:var(--sky);color:var(--on);font-weight:700}.tot b{font:400 30px/1 Jua,sans-serif}
+</style>
+<section class="band" id="ds" style="padding-top:0"><div class="in"><h2>매일 모을 포인트</h2><div class="dv"><b id="dp"></b><span id="dr"></span></div><p class="q" style="margin-bottom:0">날짜별 누적 목표</p><ol id="dl" style="margin-top:4px"></ol></div></section>
+<section class="band buy"><div class="in"><h2>효율 조합</h2><div id="buy"></div></div></section>
+<section class="band"><div class="in two-col">
+<div><h2>목표별 필요 다이아</h2><div id="steps"></div></div>
+<div class="why"><h2>계산 내역</h2><div id="why"></div></div>
+</div></section>
+<script>{
+const $=i=>document.getElementById(i),n=x=>Math.round(x).toLocaleString('ko-KR');
+const G=[['명함',3e5],['1돌',6e5],['2돌',105e4],['3돌',15e5],['풀돌',21e5]];
+$('goals').innerHTML=G.map((g,i)=>`<label><input type="radio" name="goal" id="g${i}" value="${i}"${i==4?' checked':''}>${g[0]}</label>`).join('');
+// 가격, 첫 충전 총 개수, 유료분, 재구매 총 개수, 재구매 최대 횟수
+const SH=[[1500,150,125,125,7],[12000,1638,1000,1319,2],[30000,4300,2500,3400,1],[60000,8640,5000,6820,2],[88000,13542,7342,10442,1],[149000,23931,12435,18183,6]];
+$('fc').innerHTML=SH.map(x=>`<label><input type="checkbox" id="f${x[0]}"><span>${n(x[0])}원<small id="c${x[0]}"></small></span></label>`).join('');
+// 생일마다 무료 다이아 350개
+const BD='01-04 히이로 01-10 에이치 01-13 토리 01-21 이부키 01-26 쿠로 02-04 나츠메 02-05 코하쿠 02-21 와타루 02-25 아키오미 03-03 아라시 03-05 히나타 03-05 유우타 03-16 마오 03-29 토모야 04-06 츠카사 04-20 소마 04-27 나즈나 04-30 마코토 05-05 레오 05-16 마다라 05-18 린네 05-22 라이카 06-01 칸나 06-06 마요이 06-09 시노부 06-15 테토라 06-20 노조미 06-22 스바루 07-01 소라 07-07 HiMERU 07-15 하지메 07-18 코가 07-24 히요리 08-05 쥬이스 08-07 츠무기 08-16 쥰 08-29 미도리 08-29 아도니스 08-30 카나타 09-03 나이스 09-06 케이토 09-07 미츠루 09-12 에스 09-18 치아키 09-22 리츠 10-05 니키 10-18 유즈루 10-27 나기사 10-30 슈 11-02 레이 11-02 이즈미 11-03 카오루 11-14 이바라 11-19 치토세 11-27 아이라 12-02 유메 12-11 진 12-14 마슈 12-17 호쿠토 12-26 미카 12-28 타츠미'.match(/\S+ \S+/g).map(x=>x.split(' '));
+// 이름, 가격, 다이아 환산, 유료 다이아, 최대 개수
+const ITEMS=s=>[
+ // 멤버십은 1회 30일, 합계 99일까지. 핵심 업무 계획은 달마다 1번
+ ...(s.q1?[['다이아 멤버십',7500,420+150*(Math.min(s.pk,s.d1+30)-Math.min(s.pk,s.d1)),420,1],['다이아 멤버십',7500,420,420,s.q1-1]]:[]),
+ ['응원 멤버십',30000,1640,1640,s.q2],['핵심 업무 계획',14000,1000,0,s.q3],
+ ...SH.filter(x=>s['f'+x[0]]).map(x=>[n(x[0])+'원 다이아 (첫 충전)',x[0],x[1],x[2],1]),
+ ...SH.map(x=>[n(x[0])+'원 다이아',x[0],x[3],x[2],x[4]]),
+ ['프리미엄 패키지',88000,12000,0,1],['스피드업 패키지',30000,3700,0,2],['서포트 패키지',7500,920,0,3]];
+const num=['pt','cur','free','paid','fans','mp','r1m','r2m'],chk=['m3','td',...SH.map(x=>'f'+x[0])];
+// 날짜는 모두 한국 시간 기준 'YYYY-MM-DD'
+const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),add=(d,k)=>iso(Date.parse(d)+k*DAY),diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),today=()=>iso(Date.now()+9*36e5);
+let S=add(today(),1),E=add(S,11),cm=S.slice(0,7),pick='s';
+const vals=()=>{const o={};num.forEach(k=>o[k]=$(k).value);chk.forEach(k=>o[k]=$(k).checked);o.goal=document.querySelector('[name=goal]:checked').value;o.start=S;o.end=E;return o};
+const put=o=>{if(o.mem&&!('r1m' in o))o.r1m=30;if(o.m2&&!('r2m' in o))o.r2m=30;num.forEach(k=>k in o&&($(k).value=o[k]));chk.forEach(k=>k in o&&($(k).checked=o[k]));if($('g'+o.goal))$('g'+o.goal).checked=true;if(/^\d{4}-\d\d-\d\d$/.test(o.start)){S=o.start;E=/^\d{4}-\d\d-\d\d$/.test(o.end)&&o.end>=S?o.end:add(S,11);cm=S.slice(0,7)}};
+const parse=o=>{const s={...o};num.forEach(k=>{const e=$(k),v=Math.floor(+o[k])||0;s[k]=Math.min(Math.max(v,+e.min||0),+e.max||1e9)});
+ s.p=s.pt;
+ const t=today(),now=Date.now(),a=Date.parse(S+'T12:00:00+09:00'),z=Date.parse(E+'T22:00:00+09:00');
+ s.before=now<a;s.over=now>=z;s.len=diff(S,E)+1;s.hrs=s.over?0:(z-Math.max(now,a))/36e5;
+ s.day=s.before?1:diff(S,t)+1+(s.td?1:0);s.pk=s.over?0:Math.max(0,s.len-s.day+1);
+ // 이미 쓴 다이아는 누적 포인트와 지난 시간으로 어림
+ s.sp=s.before?0:Math.max(0,s.cur/s.p*3-20-(now-a)/72e5)*20;
+ // 이벤트 시작 시점(진행 중이면 오늘)에 남아 있을 멤버십 일수와 더 살 수 있는 횟수
+ const off=s.before?Math.max(0,diff(t,S)):s.td?1:0;s.d1=Math.max(0,s.r1m-off);const d2=Math.max(0,s.r2m-off);
+ s.q1=s.over?0:Math.floor((99-s.d1)/30);s.q2=s.over?0:Math.floor((99-d2)/30);
+ const mo=d=>+d.slice(0,4)*12+ +d.slice(5,7),from=s.before?S:t;s.q3=s.over?0:Math.max(0,mo(E)-mo(from)+1-(s.m3&&mo(from)==mo(t)?1:0));
+ // 진행 중이면 오늘 생일은 이미 받은 것으로 본다
+ s.bn=[];if(!s.over)for(let d=s.before?S:add(t,1);d<=E;d=add(d,1))s.bn.push(...BD.filter(x=>x[0]==d.slice(5)).map(x=>x[1]));
+ s.inc=350*s.bn.length;return s};
+function need(s,gi,packs){
+ const goal=G[gi][1],left=Math.max(0,goal-s.cur),runs=Math.ceil(left/s.p),mp=runs*3;
+ const nat=s.mp+Math.floor(s.hrs/2);
+ const base=Math.max(0,mp-nat-s.fans),usePk=Math.min(packs,Math.floor(base/20)),after=base-usePk*20;
+ let bf=0,dia=after*20;
+ for(let i=0;i<6;i++){const tot=s.sp+dia+usePk*200;bf=[[1e3,2],[2e3,3],[3500,5],[7e3,6],[12e3,10]].reduce((a,x)=>a+(s.sp<x[0]&&tot>=x[0]?x[1]:0),0);dia=Math.max(0,after-bf)*20}
+ return{left,runs,mp,nat,bf,usePk,net:dia+usePk*200}}
+function cheapest(items,short,paidNeed){
+ const U=500,C=Math.min(5000,Math.ceil(short/80*1000/U)+100),L=Math.ceil(paidNeed/100),W=L+1,best=new Int32Array((C+1)*W).fill(-1),from=[];best[0]=0;
+ const copies=items.flatMap((it,i)=>Array(it[4]).fill(i));
+ copies.forEach((i,k)=>{const it=items[i],c=it[1]/U,pl=Math.floor(it[3]/100),tk=new Int16Array((C+1)*W).fill(-1);
+  for(let x=C-c;x>=0;x--)for(let l=L;l>=0;l--){const v=best[x*W+l];if(v<0)continue;const nl=Math.min(L,l+pl),t=(x+c)*W+nl;if(v+it[2]>best[t]){best[t]=v+it[2];tk[t]=l}}
+  from[k]=tk});
+ for(let x=0;x<=C;x++)if(best[x*W+L]>=short){const cnt={};let cx=x,l=L;for(let k=copies.length-1;k>=0;k--){const pl=from[k][cx*W+l];if(pl>=0){const i=copies[k];cnt[i]=(cnt[i]||0)+1;cx-=items[i][1]/U;l=pl}}
+  return{cost:x*U,list:Object.entries(cnt).map(([i,q])=>[items[i],q])}}
+ return null}
+function plan(s,gi){
+ const own=s.free+s.paid+s.inc,can=Math.min(s.pk,Math.floor(s.paid/200)),out=[];
+ for(const k of new Set([can,s.pk])){const r=need(s,gi,k),short=r.net-own,pn=Math.max(0,r.usePk*200-s.paid);
+  if(short<=0&&pn<=0)out.push({r,short,cost:0,list:[]});else{const c=cheapest(ITEMS(s),Math.max(0,short),pn);if(c)out.push({r,short,...c})}}
+ const best=out.sort((a,b)=>a.cost-b.cost||a.r.net-b.r.net)[0];return{own,base:best?best.r:need(s,gi,can),best}}
+const lab=d=>{const x=new Date(d);return`${x.getUTCMonth()+1}월 ${x.getUTCDate()}일 (${'일월화수목금토'[x.getUTCDay()]})`};
+function cal(){
+ const[y,m]=cm.split('-').map(Number),f=cm+'-01',off=new Date(f).getUTCDay(),N=new Date(Date.UTC(y,m,0)).getUTCDate(),t=today();
+ $('mt').textContent=`${y}년 ${m}월`;
+ $('bs').innerHTML=`시작 12:00<b>${lab(S)}</b>`;$('be').innerHTML=`종료 22:00<b>${lab(E)}</b>`;$('bs').setAttribute('aria-pressed',pick=='s');$('be').setAttribute('aria-pressed',pick=='e');
+ $('days').innerHTML=Array.from({length:N},(_,i)=>{const d=add(f,i),inn=d>=S&&d<=E;
+  return`<button type="button" data-d="${d}" class="${inn?'in1':''}${d==S?' s':''}${d==E?' e':''}${d==t?' now':''}"${i?'':` style="grid-column:${off+1}"`} aria-label="${lab(d)}${d==S?', 시작일':d==E?', 종료일':inn?', 이벤트 기간':''}${d==t?', 오늘':''}"><span class="n">${i+1}</span></button>`}).join('')}
+const mv=k=>{const[y,m]=cm.split('-').map(Number);cm=iso(Date.UTC(y,m-1+k,1)).slice(0,7);cal()};
+const daily=B=>B.r.usePk?`<li><span>매일 일일 패키지 ${B.r.usePk}번</span><span>유료 ${n(B.r.usePk*200)}개</span></li>`:'';
+// 입력칸 모양만 갱신 (계산은 계산하기를 누를 때)
+function ui(s){cal();$('wtd').hidden=s.before||s.over;$('left').textContent=s.over?'종료된 기간이에요.':'';
+ SH.forEach(x=>$('c'+x[0]).textContent=n(s['f'+x[0]]?x[1]:x[3])+'개')}
+function draw(){
+ const o=vals(),s=parse(o);ui(s);document.body.classList.remove('old');
+ const gi=+s.goal,P=plan(s,gi),r=P.base,short=r.net-P.own,g=G[gi][0];
+ 
+ $('r1').textContent=!r.left?`${g} 포인트 달성`:short>0?`${g}까지 부족한 다이아`:`${g} 하고 남는 다이아`;
+ $('r2').textContent=n(Math.abs(short));
+ $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>`;
+ const f=r.net?Math.min(1,P.own/r.net):1;$('lv').style.width=f*100+'%';
+ const B=P.best;
+ $('buy').innerHTML=!B?'<p>살 수 있는 상품으로는 채울 수 없어요.</p>':!B.cost?`<ul>${daily(B)}</ul><div class="big">추가 결제 없음</div>`:
+  `<ul>${Object.values(B.list.reduce((m,[it,q])=>{m[it[0]]?m[it[0]][1]+=q:m[it[0]]=[it,q];return m},{})).sort((a,b)=>b[0][1]-a[0][1]).map(([it,q])=>`<li><span>${it[0]}${q>1?` ${q}개`:''}</span><span>${n(it[1]*q)}원</span></li>`).join('')}${daily(B)}</ul><div class="big">${n(B.cost)}원</div>`;
+ // 오늘(시작 전이면 시작일)부터 종료일까지 똑같이 나눈 누적 목표
+ const d0=s.before?S:today(),D=diff(d0,E)+1,goal=G[gi][1],man=x=>(Math.ceil(x/1000)/10).toLocaleString('ko-KR')+'만';
+ $('ds').hidden=s.over||!r.left;
+ if(!$('ds').hidden){$('dp').textContent=man(r.left/D);$('dr').textContent=`하루 약 ${n(Math.ceil(r.left/D/s.p))}회`;
+  $('dl').style.gridTemplateRows=`repeat(${Math.ceil(D/2)},auto)`;
+  $('dl').innerHTML=Array.from({length:D},(_,i)=>{const d=add(d0,i),x=new Date(d);return`<li><span>${x.getUTCMonth()+1}/${x.getUTCDate()} ${'일월화수목금토'[x.getUTCDay()]}</span><b>${man(Math.min(goal,s.cur+r.left*(i+1)/D))}</b></li>`}).join('')}
+ $('steps').innerHTML=G.map((x,i)=>{const q=plan(s,i),w=q.base.net?Math.min(100,q.own/q.base.net*100):100;return`<div class="st${w>=100?' ok':''}"><b>${x[0]}</b><i><u style="width:${w}%"></u></i><span>${!q.base.left?'달성':n(q.base.net)+'개'}<br>${!q.best?'한도 초과':q.best.cost?'+'+n(q.best.cost)+'원':'가능'}</span></div>`}).join('');
+ const op=[...document.querySelectorAll('#why details')].map(x=>x.open),chg=(r.net-r.usePk*200)/20;
+ const Q=[['필요한 MP',n(r.mp),[[`스케줄 ${n(r.runs)}회 × 3MP`,n(r.mp)],['현재 + 자연 회복',n(Math.min(r.nat,r.mp))],['가진 부채',n(s.fans)],['다이아 소비 보너스 부채',n(r.bf)],[`일일 패키지 ${r.usePk}번의 부채`,n(r.usePk*20)],['다이아로 채울 MP',n(chg)]]],
+  ['필요한 다이아',n(r.net),[[`MP 충전 ${n(chg)} × 20개`,n(chg*20)],[`일일 패키지 ${r.usePk}번 × 200개`,n(r.usePk*200)]]],
+  ['가진 다이아',(s.free+s.paid?'−':'')+n(s.free+s.paid),[['무료',n(s.free)],['유료',n(s.paid)]]],
+  ['기간 중 생일 다이아',(s.inc?'−':'')+n(s.inc),s.bn.length?s.bn.map(x=>[x,'350']):[['기간 중 생일 없음','0']]]];
+ $('why').innerHTML=Q.map(([t,v,l],i)=>`<details${op[i]?' open':''}><summary><span>${t}</span><b>${v}</b></summary><ul>${l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul></details>`).join('')+`<div class="tot"><span>${short>0?'부족한 다이아':'남는 다이아'}</span><b>${n(Math.abs(short))}</b></div>`;
+ return o}
+const K='sched-calc-v3',DEF=vals(),save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
+const start=d=>{let o=d&&d.goal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(K));if(!o&&(o=JSON.parse(localStorage.getItem('sched-calc-v2'))))SH.forEach(x=>delete o['f'+x[0]])}catch{}if(o)put(o);draw()};
+const edit=()=>{const o=vals();save(o);ui(parse(o));document.body.classList.add('old')};
+$('fm').addEventListener('input',edit);
+$('fm').addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('pm').addEventListener('click',()=>mv(-1));$('nm').addEventListener('click',()=>mv(1));
+$('bs').addEventListener('click',()=>{pick='s';cm=S.slice(0,7);cal()});$('be').addEventListener('click',()=>{pick='e';cm=E.slice(0,7);cal()});
+$('days').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;
+ if(pick=='s'||d<S){S=d;E=add(d,11);pick='e'}else{E=diff(S,d)>30?add(S,30):d;pick='s'}
+ edit();document.querySelector(`[data-d="${d}"]`)?.focus()});
+document.addEventListener('visibilitychange',()=>document.hidden||document.body.classList.contains('old')||draw());
+$('rs').addEventListener('click',()=>{put({...DEF,start:add(today(),1),end:add(today(),12)});pick='s';save(draw())});
+const H=window.claude?.hot;H?.snapshot?.(vals);draw();H?.ready?H.ready(start):start(H?.data);
+}</script>
+</body></html>
