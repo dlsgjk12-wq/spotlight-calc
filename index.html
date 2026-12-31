@@ -43,7 +43,7 @@ input[type=number],select{display:block;width:100%;height:48px;margin-top:4px;pa
 button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radius:10px;background:none;color:var(--ink);font:500 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .act{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:16px}.act button{min-height:52px}#go{background:var(--sky);color:var(--on);font-weight:700;font-size:18px}
 .old .face,.old .lv,.old #ds,.old .buy .in,.old .two-col{opacity:.35}
-.wr{display:grid;grid-template-columns:2.2em 1.25fr 1.15fr 1fr;gap:6px;align-items:center;margin-bottom:10px}.wr b{font-weight:500}.wr select{margin:0;padding:0 6px;font-size:16px}
+.wr{display:grid;grid-template-columns:2.2em repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:10px}.wr b{font-weight:500}.wr label{position:relative}.wr input[type=number]{margin:0;padding:0 24px 0 6px;text-align:right;appearance:textfield;-moz-appearance:textfield}.wr input::-webkit-inner-spin-button{appearance:none;margin:0}.wr span{position:absolute;right:7px;top:0;line-height:48px;font-size:14px;color:var(--sub);pointer-events:none}
 .q{margin:16px 0 8px;font-weight:500;font-size:15px}.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .two2{grid-template-columns:repeat(2,minmax(0,1fr))}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .chips span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;font-size:14px;line-height:1.25}
@@ -70,7 +70,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 <p class="q">무료 다이아도 넣을까요?</p><div class="chips two2"><label><input type="checkbox" id="x1"><span>이벤트 보상<small>포인트·첫 클리어·스탬프</small></span></label><label><input type="checkbox" id="x2"><span>일일·주간 보상<small>포토·별빛·솔로·길드·공유</small></span></label></div>
 </fieldset>
 <fieldset><legend>이벤트 기간</legend>
-<div id="wn"><div class="wr" role="group" aria-label="시작"><b>시작</b><select id="sm" aria-label="시작 월"></select><select id="sd" aria-label="시작 일"></select><select id="sh" aria-label="시작 시간"></select></div><div class="wr" role="group" aria-label="종료"><b>종료</b><select id="em" aria-label="종료 월"></select><select id="ed" aria-label="종료 일"></select><select id="eh" aria-label="종료 시간"></select></div></div>
+<div id="wn"><div class="wr" role="group" aria-label="시작"><b>시작</b><label><input type="number" inputmode="numeric" id="sm" min="1" max="12" aria-label="시작 월"><span aria-hidden="true">월</span></label><label><input type="number" inputmode="numeric" id="sd" min="1" max="31" aria-label="시작 일"><span aria-hidden="true">일</span></label><label><input type="number" inputmode="numeric" id="sh" min="0" max="23" aria-label="시작 시"><span aria-hidden="true">시</span></label><label><input type="number" inputmode="numeric" id="sn" min="0" max="59" aria-label="시작 분"><span aria-hidden="true">분</span></label></div><div class="wr" role="group" aria-label="종료"><b>종료</b><label><input type="number" inputmode="numeric" id="em" min="1" max="12" aria-label="종료 월"><span aria-hidden="true">월</span></label><label><input type="number" inputmode="numeric" id="ed" min="1" max="31" aria-label="종료 일"><span aria-hidden="true">일</span></label><label><input type="number" inputmode="numeric" id="eh" min="0" max="23" aria-label="종료 시"><span aria-hidden="true">시</span></label><label><input type="number" inputmode="numeric" id="en" min="0" max="59" aria-label="종료 분"><span aria-hidden="true">분</span></label></div></div>
 <p id="we" class="sub" role="alert" style="margin:8px 0 0" hidden></p>
 <p id="left" class="sub" style="margin:6px 0"></p>
 <label class="ck" id="wtd"><input type="checkbox" id="td">오늘 일일 패키지 구매함</label>
@@ -130,10 +130,10 @@ const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),add=(d,k)=>iso(Date
 const ST={1:20,6:30,11:50},SF=[2,10]; // 스탬프 다이아, 부채 5개를 받는 날
 // 이번 특별스케줄 기간. 끝난 뒤에는 내일부터 12일이 기본값
 const EV=['2027-01-02','2027-01-13'],dft=()=>today()<=EV[1]?EV:[add(today(),1),add(today(),12)];
-let [S,E]=dft(),HS=12,HE=22; // 시작일, 종료일, 시작·종료 시각(시)
-const at=(d,h)=>Date.parse(d+'T'+String(h).padStart(2,'0')+':00:00+09:00');
-const vals=()=>{const o={};num.forEach(k=>o[k]=$(k).value);chk.forEach(k=>o[k]=$(k).checked);o.goal=document.querySelector('[name=goal]:checked').value;o.start=S;o.end=E;o.hs=HS;o.he=HE;o.ev=EV[0];return o};
-const put=o=>{if(o.mem&&!('r1m' in o))o.r1m=30;if(o.m2&&!('r2m' in o))o.r2m=30;num.forEach(k=>k in o&&($(k).value=o[k]));chk.forEach(k=>k in o&&($(k).checked=o[k]));if($('g'+o.goal))$('g'+o.goal).checked=true;if(/^\d{4}-\d\d-\d\d$/.test(o.start)){S=o.start;E=/^\d{4}-\d\d-\d\d$/.test(o.end)&&o.end>=S?o.end:add(S,11)}const hr=x=>Number.isInteger(x)&&x>=0&&x<24;if(hr(o.hs))HS=o.hs;if(hr(o.he))HE=o.he};
+let [S,E]=dft(),HS=720,HE=1320; // 시작일, 종료일, 시작·종료 시각(0시부터 몇 분)
+const at=(d,m)=>Date.parse(d+'T00:00:00+09:00')+m*6e4;
+const vals=()=>{const o={};num.forEach(k=>o[k]=$(k).value);chk.forEach(k=>o[k]=$(k).checked);o.goal=document.querySelector('[name=goal]:checked').value;o.start=S;o.end=E;o.ms=HS;o.me=HE;o.ev=EV[0];return o};
+const put=o=>{if(o.mem&&!('r1m' in o))o.r1m=30;if(o.m2&&!('r2m' in o))o.r2m=30;num.forEach(k=>k in o&&($(k).value=o[k]));chk.forEach(k=>k in o&&($(k).checked=o[k]));if($('g'+o.goal))$('g'+o.goal).checked=true;if(/^\d{4}-\d\d-\d\d$/.test(o.start)){S=o.start;E=/^\d{4}-\d\d-\d\d$/.test(o.end)&&o.end>=S?o.end:add(S,11)}const mi=(m,h,d)=>Number.isInteger(m)&&m>=0&&m<1440?m:Number.isInteger(h)&&h>=0&&h<24?h*60:d;HS=mi(o.ms,o.hs,HS);HE=mi(o.me,o.he,HE);write()};
 const parse=o=>{const s={...o};num.forEach(k=>{const e=$(k),v=Math.floor(+o[k])||0;s[k]=Math.min(Math.max(v,+e.min||0),+e.max||1e9)});
  s.p=s.pt;
  const t=today(),now=Date.now(),a=at(S,HS),z=at(E,HE);
@@ -191,14 +191,15 @@ function plan(s,gi,T){
  const best=b&&{cost:b.cost,r:b.r,list:[...b.c.list,...T.list(b.f.cell)]},base=need(s,gi,b?b.r.usePk:Math.min(s.pk,Math.floor(s.paid/200))),own=have+base.get,short=base.net-own;
  // 전체 개수는 충분한데 일일 패키지용 유료 다이아만 모자란 경우
  return{own,base,best,short,po:short<=0&&best&&best.cost?base.usePk*200-s.paid:0}}
-// 월·일·시간 고르기 칸
-const opt=(v,t,c)=>`<option value="${v}"${v==c?' selected':''}>${t}</option>`;
-const dim=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();
-const pickers=()=>{const t=today().slice(0,7),mon=(m,k)=>iso(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+k,1)).slice(0,7),lo=[mon(t,-1),S.slice(0,7)].sort()[0],hi=[mon(t,12),E.slice(0,7)].sort()[1],ms=[];for(let m=lo;m<=hi;m=mon(m,1))ms.push(m);
- for(const[k,d,h]of[['s',S,HS],['e',E,HE]]){const m=d.slice(0,7);
-  $(k+'m').innerHTML=ms.map(x=>opt(x,(x.slice(0,4)==t.slice(0,4)?'':x.slice(2,4)+'년 ')+ +x.slice(5)+'월',m)).join('');
-  $(k+'d').innerHTML=Array.from({length:dim(m)},(_,i)=>{const x=add(m+'-01',i);return opt(x.slice(8),`${i+1}일 ${'일월화수목금토'[new Date(x).getUTCDay()]}`,d.slice(8))}).join('');
-  $(k+'h').innerHTML=Array.from({length:24},(_,i)=>opt(i,i+'시',h)).join('')}};
+// 기간 칸에 지금 값을 적는다
+function write(){for(const[k,d,m]of[['s',S,HS],['e',E,HE]]){$(k+'m').value=+d.slice(5,7);$(k+'d').value=+d.slice(8);$(k+'h').value=Math.floor(m/60);$(k+'n').value=String(m%60).padStart(2,'0')}}
+// 적은 기간을 읽는다. 맞으면 S·E에 넣고, 틀리면 안내 문구를 돌려준다. 연도는 자동으로 정한다
+function read(){const g=k=>{const v=['m','d','h','n'].map(x=>$(k+x).value.trim()),q=v.map(Number);return v.every(x=>/^\d+$/.test(x))&&q[0]>=1&&q[0]<=12&&q[1]>=1&&q[1]<=31&&q[2]<24&&q[3]<60?q:null},a=g('s'),b=g('e');
+ const day=(q,lo)=>{for(let y=+lo.slice(0,4);y<+lo.slice(0,4)+9;y++){const d=`${y}-${String(q[0]).padStart(2,'0')}-${String(q[1]).padStart(2,'0')}`,t=Date.parse(d);if(!isNaN(t)&&iso(t)==d&&d>=lo)return d}return null};
+ const x=a&&day(a,add(today(),-60)),y=x&&b&&day(b,x);
+ if(!x)return'시작 날짜와 시간을 확인해 주세요.';if(!y)return'종료 날짜와 시간을 확인해 주세요.';
+ const i=a[2]*60+a[3],j=b[2]*60+b[3];if(diff(x,y)>30||at(y,j)<=at(x,i))return'종료는 시작한 뒤 31일 안이어야 해요.';
+ S=x;E=y;HS=i;HE=j;return''}
 // 상품에서 얻는 것 [이름, 개수]
 const gain=(it,q)=>{const k=it[0],f=(...a)=>a.filter(x=>x[1]).map(([t,v])=>[t,v*q]);
  return k=='프리미엄 패키지'?f(['무료 다이아',1000],['부채',550]):k=='스피드업 패키지'?f(['무료 다이아',800],['부채',145]):k=='서포트 패키지'?f(['무료 다이아',120],['부채',40]):
@@ -207,14 +208,14 @@ const show=l=>`<em>${l.map(([t,v])=>`<i>${t} <b>${n(v)}</b></i>`).join('')}</em>
 const sum=B=>{const m={};B.list.forEach(([it,q])=>gain(it,q).forEach(([t,v])=>{if(!t.startsWith('매일'))m[t]=(m[t]||0)+v}));if(B.r.usePk)m['부채']=(m['부채']||0)+B.r.usePk*20;return Object.entries(m)};
 const daily=B=>B.r.usePk?`<li><span>매일 일일 패키지 × ${B.r.usePk}번${show([['부채',B.r.usePk*20]])}</span><span>유료 ${n(B.r.usePk*200)}개</span></li>`:'';
 // 입력칸 모양만 갱신
-function ui(s){pickers();$('wtd').hidden=s.before||s.over;$('left').textContent=s.over?'종료된 기간이에요.':'';
+function ui(s){$('wtd').hidden=s.before||s.over;$('left').textContent=s.over?'종료된 기간이에요.':'';
  SH.forEach(x=>$('c'+x[0]).textContent=n(s['f'+x[0]]?x[1]:x[3])+'개')}
 function draw(){
  const o=vals(),s=parse(o);ui(s);document.body.classList.remove('old');
  const gi=+s.goal,T=mkTable(s),P=plan(s,gi,T),r=P.base,short=P.short,g=G[gi][0];
  // 끝난 이벤트에는 구매를 권하지 않는다
  $('sb').hidden=$('sw').hidden=s.over;document.querySelector('.lv').hidden=s.over;
- if(s.over){$('ds').hidden=true;$('r1').textContent='이 이벤트는 끝났어요';$('r2').textContent='종료';$('r3').innerHTML='<span>새 이벤트 기간을 골라 주세요</span>';return o}
+ if(s.over){$('ds').hidden=true;$('r1').textContent='이 이벤트는 끝났어요';$('r2').textContent='종료';$('r3').innerHTML='<span>새 이벤트 기간을 적어 주세요</span>';return o}
  $('r1').textContent=!r.left?`${g} 포인트 달성`:P.po?`${g}까지 부족한 유료 다이아`:short>0?`${g}까지 부족한 다이아`:`${g} 하고 남는 다이아`;
  $('r2').textContent=n(P.po||Math.abs(short));
  $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>${s.inc+r.get?`<span>받을 다이아<b>${n(s.inc+r.get)}</b></span>`:''}`;
@@ -240,18 +241,17 @@ function draw(){
  $('why').innerHTML=Q.map(([t,v,l],i)=>`<details${op[i]?' open':''}><summary><span>${t}</span><b>${v}</b></summary><ul>${l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul></details>`).join('')+`<div class="tot"><span>${P.po?'부족한 유료 다이아':short>0?'부족한 다이아':'남는 다이아'}</span><b>${n(P.po||Math.abs(short))}</b></div>`;
  return o}
 const K='sched-calc-v3',DEF=vals(),save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
-const start=d=>{let o=d&&d.goal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(K));if(!o&&(o=JSON.parse(localStorage.getItem('sched-calc-v2'))))SH.forEach(x=>delete o['f'+x[0]])}catch{}if(o){if(o.ev!=EV[0]){delete o.start;delete o.end;delete o.hs;delete o.he}put(o)}draw();ok()};
+const start=d=>{let o=d&&d.goal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(K));if(!o&&(o=JSON.parse(localStorage.getItem('sched-calc-v2'))))SH.forEach(x=>delete o['f'+x[0]])}catch{}if(o){if(o.ev!=EV[0]){delete o.start;delete o.end;delete o.hs;delete o.he;delete o.ms;delete o.me}put(o)}draw();ok()};
 // 입력을 멈추면 바로 계산. 1회 포인트가 범위를 벗어나면 이전 결과를 흐리게 둔다
 let tm;const ok=()=>{const v=+$('pt').value,g=v>=100&&v<=9999;$('pe').hidden=g;$('pt').setAttribute('aria-invalid',!g);
- const w=at(E,HE)<=at(S,HS)?'종료는 시작보다 늦어야 해요.':diff(S,E)>30?'기간은 31일까지 넣을 수 있어요.':'';$('we').textContent=w;$('we').hidden=!w;if(!g||w)document.body.classList.add('old');return g&&!w};
-const edit=()=>{ui(parse(vals()));clearTimeout(tm);tm=setTimeout(()=>{if(ok())save(draw())},300)};
+ const w=read();$('we').textContent=w;$('we').hidden=!w;if(!g||w)document.body.classList.add('old');return g&&!w};
+const edit=()=>{read();ui(parse(vals()));clearTimeout(tm);tm=setTimeout(()=>{if(ok())save(draw())},300)};
 $('fm').addEventListener('input',edit);
-$('fm').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(!ok()){($('pe').hidden?$('em'):$('pt')).focus();return}document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-// 시작을 바꾸면 기간 길이를 그대로 두고 종료도 같이 옮긴다
-$('wn').addEventListener('input',e=>{const k=e.target.id[0],m=$(k+'m').value,d=m+'-'+String(Math.min(+$(k+'d').value,dim(m))).padStart(2,'0'),h=+$(k+'h').value;
- if(k=='s'){E=add(d,Math.max(0,Math.min(30,diff(S,E))));S=d;HS=h}else{E=d;HE=h}});
+$('fm').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(!ok()){($('pe').hidden?$('sm'):$('pt')).focus();return}document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('wn').addEventListener('focusin',e=>e.target.select?.());$('wn').addEventListener('click',e=>e.target.select?.());
+$('wn').addEventListener('input',e=>{const t=e.target;if(t.value.length>2)t.value=t.value.slice(0,2)});
 document.addEventListener('visibilitychange',()=>document.hidden||document.body.classList.contains('old')||draw());
-$('rs').addEventListener('click',()=>{put({...DEF,start:dft()[0],end:dft()[1],hs:12,he:22});clearTimeout(tm);ok();save(draw())});
-const H=window.claude?.hot;H?.snapshot?.(vals);draw();H?.ready?H.ready(start):start(H?.data);
+$('rs').addEventListener('click',()=>{put({...DEF,start:dft()[0],end:dft()[1],ms:720,me:1320});clearTimeout(tm);ok();save(draw())});
+write();const H=window.claude?.hot;H?.snapshot?.(vals);draw();H?.ready?H.ready(start):start(H?.data);
 }</script>
 </body></html>
