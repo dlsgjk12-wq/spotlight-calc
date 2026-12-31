@@ -43,7 +43,7 @@ input[type=number],select{display:block;width:100%;height:48px;margin-top:4px;pa
 button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radius:10px;background:none;color:var(--ink);font:500 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .act{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:16px}.act button{min-height:52px}#go{background:var(--sky);color:var(--on);font-weight:700;font-size:18px}
 .old .face,.old .lv,.old #ds,.old .buy .in,.old .two-col{opacity:.35}
-.wr{display:grid;grid-template-columns:2.2em repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:10px}.wr b{font-weight:500}.wr label{position:relative}.wr input[type=number]{margin:0;padding:0 24px 0 6px;text-align:right;appearance:textfield;-moz-appearance:textfield}.wr input::-webkit-inner-spin-button{appearance:none;margin:0}.wr span{position:absolute;right:7px;top:0;line-height:48px;font-size:14px;color:var(--sub);pointer-events:none}
+.wr{display:block;background:var(--soft);border-bottom:2px solid var(--line);padding:12px 16px 6px;margin-bottom:12px;cursor:text}.wr:focus-within{border-color:var(--mid)}.wr span{display:block;font-weight:700}.wr input{display:block;width:100%;height:36px;padding:0;border:0;background:none;color:var(--ink);font:400 18px "IBM Plex Sans KR",sans-serif;font-variant-numeric:tabular-nums;outline:0}
 .q{margin:16px 0 8px;font-weight:500;font-size:15px}.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .two2{grid-template-columns:repeat(2,minmax(0,1fr))}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .chips span{display:grid;place-items:center;text-align:center;min-height:44px;padding:4px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;font-size:14px;line-height:1.25}
@@ -70,7 +70,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 <p class="q">무료 다이아도 넣을까요?</p><div class="chips two2"><label><input type="checkbox" id="x1"><span>이벤트 보상<small>포인트·첫 클리어·스탬프</small></span></label><label><input type="checkbox" id="x2"><span>일일·주간 보상<small>포토·별빛·솔로·길드·공유</small></span></label></div>
 </fieldset>
 <fieldset><legend>이벤트 기간</legend>
-<div id="wn"><div class="wr" role="group" aria-label="시작"><b>시작</b><label><input type="number" inputmode="numeric" id="sm" min="1" max="12" aria-label="시작 월"><span aria-hidden="true">월</span></label><label><input type="number" inputmode="numeric" id="sd" min="1" max="31" aria-label="시작 일"><span aria-hidden="true">일</span></label><label><input type="number" inputmode="numeric" id="sh" min="0" max="23" aria-label="시작 시"><span aria-hidden="true">시</span></label><label><input type="number" inputmode="numeric" id="sn" min="0" max="59" aria-label="시작 분"><span aria-hidden="true">분</span></label></div><div class="wr" role="group" aria-label="종료"><b>종료</b><label><input type="number" inputmode="numeric" id="em" min="1" max="12" aria-label="종료 월"><span aria-hidden="true">월</span></label><label><input type="number" inputmode="numeric" id="ed" min="1" max="31" aria-label="종료 일"><span aria-hidden="true">일</span></label><label><input type="number" inputmode="numeric" id="eh" min="0" max="23" aria-label="종료 시"><span aria-hidden="true">시</span></label><label><input type="number" inputmode="numeric" id="en" min="0" max="59" aria-label="종료 분"><span aria-hidden="true">분</span></label></div></div>
+<div id="wn"><label class="wr"><span>시작 시각</span><input type="text" inputmode="numeric" autocomplete="off" id="ws" maxlength="16" placeholder="2027-01-02 12:00" aria-describedby="we"></label><label class="wr"><span>종료 시각</span><input type="text" inputmode="numeric" autocomplete="off" id="we2" maxlength="16" placeholder="2027-01-02 12:00" aria-describedby="we"></label></div>
 <p id="we" class="sub" role="alert" style="margin:8px 0 0" hidden></p>
 <p id="left" class="sub" style="margin:6px 0"></p>
 <label class="ck" id="wtd"><input type="checkbox" id="td">오늘 일일 패키지 구매함</label>
@@ -191,15 +191,15 @@ function plan(s,gi,T){
  const best=b&&{cost:b.cost,r:b.r,list:[...b.c.list,...T.list(b.f.cell)]},base=need(s,gi,b?b.r.usePk:Math.min(s.pk,Math.floor(s.paid/200))),own=have+base.get,short=base.net-own;
  // 전체 개수는 충분한데 일일 패키지용 유료 다이아만 모자란 경우
  return{own,base,best,short,po:short<=0&&best&&best.cost?base.usePk*200-s.paid:0}}
-// 기간 칸에 지금 값을 적는다
-function write(){for(const[k,d,m]of[['s',S,HS],['e',E,HE]]){$(k+'m').value=+d.slice(5,7);$(k+'d').value=+d.slice(8);$(k+'h').value=Math.floor(m/60);$(k+'n').value=String(m%60).padStart(2,'0')}}
-// 적은 기간을 읽는다. 맞으면 S·E에 넣고, 틀리면 안내 문구를 돌려준다. 연도는 자동으로 정한다
-function read(){const g=k=>{const v=['m','d','h','n'].map(x=>$(k+x).value.trim()),q=v.map(Number);return v.every(x=>/^\d+$/.test(x))&&q[0]>=1&&q[0]<=12&&q[1]>=1&&q[1]<=31&&q[2]<24&&q[3]<60?q:null},a=g('s'),b=g('e');
- const day=(q,lo)=>{for(let y=+lo.slice(0,4);y<+lo.slice(0,4)+9;y++){const d=`${y}-${String(q[0]).padStart(2,'0')}-${String(q[1]).padStart(2,'0')}`,t=Date.parse(d);if(!isNaN(t)&&iso(t)==d&&d>=lo)return d}return null};
- const x=a&&day(a,add(today(),-60)),y=x&&b&&day(b,x);
- if(!x)return'시작 날짜와 시간을 확인해 주세요.';if(!y)return'종료 날짜와 시간을 확인해 주세요.';
- const i=a[2]*60+a[3],j=b[2]*60+b[3];if(diff(x,y)>30||at(y,j)<=at(x,i))return'종료는 시작한 뒤 31일 안이어야 해요.';
- S=x;E=y;HS=i;HE=j;return''}
+// 숫자 12개를 2027-01-02 12:00 모양으로
+const fmt=v=>{const d=v.replace(/\D/g,'').slice(0,12),c=[[0,4,''],[4,6,'-'],[6,8,'-'],[8,10,' '],[10,12,':']];return c.map(([a,b,x])=>d.length>a?x+d.slice(a,b):'').join('')};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function write(){$('ws').value=S+' '+hm(HS);$('we2').value=E+' '+hm(HE)}
+// 적은 기간을 읽는다. 맞으면 S·E에 넣고, 틀리면 안내 문구를 돌려준다
+function read(){const g=i=>{const m=/^(\d{4}-\d\d-\d\d) (\d\d):(\d\d)$/.exec($(i).value.trim());if(!m||+m[2]>23||+m[3]>59)return null;const t=Date.parse(m[1]);return!isNaN(t)&&iso(t)==m[1]&&t>Date.UTC(2020,0)&&t<Date.UTC(2100,0)?[m[1],m[2]*60+ +m[3]]:null},a=g('ws'),b=g('we2');
+ if(!a)return'시작 시각을 2027-01-02 12:00처럼 적어 주세요.';if(!b)return'종료 시각을 2027-01-13 22:00처럼 적어 주세요.';
+ if(at(...b)<=at(...a))return'종료는 시작보다 늦어야 해요.';if(diff(a[0],b[0])>30)return'기간은 31일까지 넣을 수 있어요.';
+ [S,HS]=a;[E,HE]=b;return''}
 // 상품에서 얻는 것 [이름, 개수]
 const gain=(it,q)=>{const k=it[0],f=(...a)=>a.filter(x=>x[1]).map(([t,v])=>[t,v*q]);
  return k=='프리미엄 패키지'?f(['무료 다이아',1000],['부채',550]):k=='스피드업 패키지'?f(['무료 다이아',800],['부채',145]):k=='서포트 패키지'?f(['무료 다이아',120],['부채',40]):
@@ -247,9 +247,9 @@ let tm;const ok=()=>{const v=+$('pt').value,g=v>=100&&v<=9999;$('pe').hidden=g;$
  const w=read();$('we').textContent=w;$('we').hidden=!w;if(!g||w)document.body.classList.add('old');return g&&!w};
 const edit=()=>{read();ui(parse(vals()));clearTimeout(tm);tm=setTimeout(()=>{if(ok())save(draw())},300)};
 $('fm').addEventListener('input',edit);
-$('fm').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(!ok()){($('pe').hidden?$('sm'):$('pt')).focus();return}document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-$('wn').addEventListener('focusin',e=>e.target.select?.());$('wn').addEventListener('click',e=>e.target.select?.());
-$('wn').addEventListener('input',e=>{const t=e.target;if(t.value.length>2)t.value=t.value.slice(0,2)});
+$('fm').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(!ok()){($('pe').hidden?$($('we').textContent.startsWith('시작')?'ws':'we2'):$('pt')).focus();return}document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+// 숫자만 쳐도 - 와 : 가 들어가게 하고, 커서는 치던 자리에 둔다
+$('wn').addEventListener('input',e=>{const t=e.target,k=t.value.slice(0,t.selectionStart).replace(/\D/g,'').length,v=fmt(t.value);if(v==t.value)return;t.value=v;let i=0,c=0;while(c<k&&i<v.length)if(/\d/.test(v[i++]))c++;t.setSelectionRange(i,i)});
 document.addEventListener('visibilitychange',()=>document.hidden||document.body.classList.contains('old')||draw());
 $('rs').addEventListener('click',()=>{put({...DEF,start:dft()[0],end:dft()[1],ms:720,me:1320});clearTimeout(tm);ok();save(draw())});
 write();const H=window.claude?.hot;H?.snapshot?.(vals);draw();H?.ready?H.ready(start):start(H?.data);
