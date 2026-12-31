@@ -66,6 +66,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 <div class="seg" id="goals"></div>
 <div class="g"><label class="f">1회 포인트<input type="number" inputmode="numeric" id="pt" min="100" max="9999" value="1800"></label>
 <label class="f">현재 누적 포인트<input type="number" inputmode="numeric" id="cur" min="0" value="0"></label></div>
+<p id="pe" class="sub" role="alert" style="margin:8px 0 0" hidden>1회 포인트는 100부터 9,999 사이로 넣어 주세요.</p>
 </fieldset>
 <fieldset><legend>지금 가진 것</legend><div class="g">
 <label class="f">무료 다이아<input type="number" inputmode="numeric" id="free" min="0" value="0"></label>
@@ -84,7 +85,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 </div>
 <p id="left" class="sub" style="margin:6px 0"></p>
 <label class="ck" id="wtd"><input type="checkbox" id="td">오늘 일일 패키지 구매함</label>
-<div class="act"><button type="button" id="rs">처음 값으로</button><button type="submit" id="go">계산하기</button></div>
+<div class="act"><button type="button" id="rs">처음 값으로</button><button type="submit" id="go">결과 보기</button></div>
 </fieldset>
 </form></div></section>
 
@@ -108,8 +109,8 @@ button{min-height:44px;padding:0 18px;border:1.5px solid var(--sky);border-radiu
 .tot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:14px;background:var(--sky);color:var(--on);font-weight:700}.tot b{font:400 30px/1 Jua,sans-serif}
 </style>
 <section class="band" id="ds" style="padding-top:0"><div class="in"><h2>매일 모을 포인트</h2><div class="dv"><b id="dp"></b><span id="dr"></span></div><p class="q" style="margin-bottom:0">날짜별 누적 목표</p><ol id="dl" style="margin-top:4px"></ol></div></section>
-<section class="band buy"><div class="in"><h2>효율 조합</h2><div id="buy"></div></div></section>
-<section class="band"><div class="in two-col">
+<section class="band buy" id="sb"><div class="in"><h2>효율 조합</h2><div id="buy"></div></div></section>
+<section class="band" id="sw"><div class="in two-col">
 <div><h2>목표별 필요 다이아</h2><div id="steps"></div></div>
 <div class="why"><h2>계산 내역</h2><div id="why"></div></div>
 </div></section>
@@ -129,8 +130,11 @@ const ITEMS=s=>[
  ...(s.q1?[['다이아 멤버십',7500,420+150*(Math.min(s.pk,s.d1+30)-Math.min(s.pk,s.d1)),420,1],['다이아 멤버십',7500,420,420,s.q1-1]]:[]),
  ['응원 멤버십',30000,1640,1640,s.q2],['핵심 업무 계획',14000,1000,0,s.q3],
  ...SH.filter(x=>s['f'+x[0]]).map(x=>['(첫충전) '+n(x[0])+'원 다이아',x[0],x[1],x[2],1]),
- ...SH.map(x=>[n(x[0])+'원 다이아',x[0],x[3],x[2],x[4]]),
- ['프리미엄 패키지',88000,12000,0,1],['스피드업 패키지',30000,3700,0,2],['서포트 패키지',7500,920,0,3]];
+ ...SH.map(x=>[n(x[0])+'원 다이아',x[0],x[3],x[2],x[4]])];
+// 부채가 든 패키지: 이름, 가격, 무료 다이아, 부채, 최대 개수
+const FP=[['프리미엄 패키지',88000,1000,550,1],['스피드업 패키지',30000,800,145,2],['서포트 패키지',7500,120,40,3]];
+// 부채 패키지를 사는 모든 경우
+const FC=FP.reduce((a,it)=>a.flatMap(c=>Array.from({length:it[4]+1},(_,q)=>({cost:c.cost+it[1]*q,dia:c.dia+it[2]*q,fan:c.fan+it[3]*q,list:q?[...c.list,[[it[0],it[1],it[2],0],q]]:c.list}))),[{cost:0,dia:0,fan:0,list:[]}]);
 const num=['pt','cur','free','paid','fans','mp','r1m','r2m'],chk=['m3','x1','x2','td',...SH.map(x=>'f'+x[0])];
 // 날짜는 모두 한국 시간 기준 'YYYY-MM-DD'
 const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),add=(d,k)=>iso(Date.parse(d)+k*DAY),diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DAY),today=()=>iso(Date.now()+9*36e5);
@@ -153,34 +157,48 @@ const parse=o=>{const s={...o};num.forEach(k=>{const e=$(k),v=Math.floor(+o[k])|
  s.bn=[];if(!s.over)for(let d=s.before?S:add(t,1);d<=E;d=add(d,1))s.bn.push(...BD.filter(x=>x[0]==d.slice(5)).map(x=>x[1]));
  // 매주 보상은 월요일 초기화. 진행 중이면 이번 주 것은 이미 받은 것으로 본다
  let w=0;if(!s.over)for(let d=s.before?S:add(t,1),f=s.before;d<=E;d=add(d,1)){if(f||new Date(d).getUTCDay()==1)w++;f=false}
- s.reg=s.x2?[130*s.pk,350*w,150*Math.min(s.pk,s.d1)]:[0,0,0];s.inc=350*s.bn.length+s.reg[0]+s.reg[1]+s.reg[2];return s};
-function need(s,gi,packs){
+ // 이용 중인 멤버십의 매일 다이아는 선택과 상관없이 넣는다
+ s.reg=[s.x2?130*s.pk:0,s.x2?350*w:0,150*Math.min(s.pk,s.d1)];s.inc=350*s.bn.length+s.reg[0]+s.reg[1]+s.reg[2];return s};
+// packs: 일일 패키지 횟수, xf: 새로 사는 부채
+function need(s,gi,packs,xf=0){
  const goal=G[gi][1],left=Math.max(0,goal-s.cur),runs=Math.ceil(left/s.p),mp=runs*3;
  const has=x=>!s.over&&x>=s.day&&x<=s.len,stF=s.x1?SF.reduce((a,x)=>a+(has(x)?5:0),0):0;
  const nat=s.mp+Math.floor(s.hrs/2);
- const base=Math.max(0,mp-nat-s.fans-stF),usePk=Math.min(packs,Math.floor(base/20)),after=base-usePk*20;
- let bf=0,dia=after*20;
- for(let i=0;i<6;i++){const tot=s.sp+dia+usePk*200;bf=[[1e3,2],[2e3,3],[3500,5],[7e3,6],[12e3,10]].reduce((a,x)=>a+(s.sp<x[0]&&tot>=x[0]?x[1]:0),0);dia=Math.max(0,after-bf)*20}
+ const base=Math.max(0,mp-nat-s.fans-stF-xf),usePk=Math.min(packs,Math.floor(base/20)),after=base-usePk*20;
+ // 소비 보너스 부채까지 쳐서 가장 적게 충전하는 MP
+ let chg=after,cum=0;
+ for(const[T,b]of[[1e3,2],[2e3,3],[3500,5],[7e3,6],[12e3,10]])if(s.sp<T){cum+=b;chg=Math.min(chg,Math.max(0,after-cum,Math.ceil((T-s.sp-usePk*200)/20)))}
+ const bf=after-chg,dia=chg*20;
  const net=dia+usePk*200,ev=[0,0,0];
  if(s.x1&&left){let prev=0;G.slice(0,gi+1).forEach(g=>{ev[0]+=g[2]*Math.min(1,Math.max(0,(g[1]-s.cur)/(g[1]-prev)));prev=g[1]});
   // 첫 클리어 20개씩. S+ 보상은 덱마다 달라서 넣지 않는다
   const todo=Math.max(0,10-Math.floor(s.cur/s.p));ev[0]=Math.floor(ev[0]);ev[1]=todo*20;
   ev[2]=Object.entries(ST).reduce((a,[x,v])=>a+(has(+x)?v:0),0)+(s.sp<100&&s.sp+net>=100?100:0)}
  return{left,runs,mp,nat,stF,bf,usePk,net,ev,get:ev.reduce((a,x)=>a+x,0)}}
-function cheapest(items,short,paidNeed){
- const U=500,C=Math.min(5000,Math.ceil(short/80*1000/U)+100),L=Math.ceil(paidNeed/100),W=L+1,best=new Int32Array((C+1)*W).fill(-1),from=[];best[0]=0;
- const copies=items.flatMap((it,i)=>Array(it[4]).fill(i));
- copies.forEach((i,k)=>{const it=items[i],c=it[1]/U,pl=Math.floor(it[3]/100),tk=new Int16Array((C+1)*W).fill(-1);
-  for(let x=C-c;x>=0;x--)for(let l=L;l>=0;l--){const v=best[x*W+l];if(v<0)continue;const nl=Math.min(L,l+pl),t=(x+c)*W+nl;if(v+it[2]>best[t]){best[t]=v+it[2];tk[t]=l}}
+// 부채가 없는 상품으로 (다이아, 유료 다이아)를 채우는 가장 싼 값을 찾는 표. 값은 500원, 유료는 25개 단위
+function table(items,short,paid){
+ const U=500,P=25,copies=items.flatMap((it,i)=>Array(it[4]).fill(i)),L=Math.ceil(paid/P),W=L+1,
+  C=Math.min(copies.reduce((a,i)=>a+items[i][1]/U,0),Math.ceil((short+paid)/80*1000/U)+100),best=new Int32Array((C+1)*W).fill(-1),from=[];best[0]=0;
+ copies.forEach((i,k)=>{const it=items[i],c=it[1]/U,pl=Math.floor(it[3]/P),tk=new Int16Array((C+1)*W).fill(-1);
+  for(let x=C-c;x>=0;x--)for(let l=L;l>=0;l--){const v=best[x*W+l];if(v<0)continue;const t=(x+c)*W+Math.min(L,l+pl);if(v+it[2]>best[t]){best[t]=v+it[2];tk[t]=l}}
   from[k]=tk});
- for(let x=0;x<=C;x++)if(best[x*W+L]>=short){const cnt={};let cx=x,l=L;for(let k=copies.length-1;k>=0;k--){const pl=from[k][cx*W+l];if(pl>=0){const i=copies[k];cnt[i]=(cnt[i]||0)+1;cx-=items[i][1]/U;l=pl}}
-  return{cost:x*U,list:Object.entries(cnt).map(([i,q])=>[items[i],q])}}
- return null}
-function plan(s,gi){
- const have=s.free+s.paid+s.inc,can=Math.min(s.pk,Math.floor(s.paid/200)),out=[];
- for(const k of new Set([can,s.pk])){const r=need(s,gi,k),short=r.net-r.get-have,pn=Math.max(0,r.usePk*200-s.paid);
-  if(short<=0&&pn<=0)out.push({r,short,cost:0,list:[]});else{const c=cheapest(ITEMS(s),Math.max(0,short),pn);if(c)out.push({r,short,...c})}}
- const best=out.sort((a,b)=>a.cost-b.cost||a.r.net-b.r.net)[0],base=best?best.r:need(s,gi,can);return{own:have+base.get,base,best}}
+ // at: 값이 x 이하이고 유료가 l 이상인 칸 중 다이아가 가장 많은 칸
+ const at=new Int32Array((C+1)*W);
+ for(let x=0;x<=C;x++)for(let l=L;l>=0;l--){let t=x*W+l;if(l<L&&best[at[x*W+l+1]]>=best[t])t=at[x*W+l+1];if(x&&best[at[(x-1)*W+l]]>=best[t])t=at[(x-1)*W+l];at[x*W+l]=t}
+ return{find(sh,pn){const l=Math.ceil(pn/P);if(l>L||best[at[C*W+l]]<sh)return null;let a=0,b=C;while(a<b){const m=a+b>>1;best[at[m*W+l]]>=sh?b=m:a=m+1}return{cost:a*U,cell:at[a*W+l]}},
+  list(cell){const cnt={};let x=Math.floor(cell/W),l=cell%W;for(let k=copies.length-1;k>=0;k--){const pl=from[k][x*W+l];if(pl>=0){const i=copies[k];cnt[i]=(cnt[i]||0)+1;x-=items[i][1]/U;l=pl}}return Object.entries(cnt).map(([i,q])=>[items[i],q])}}}
+const mkTable=s=>table(ITEMS(s),Math.max(0,...G.map((_,i)=>need(s,i,0).net))+100,Math.max(0,s.pk*200-s.paid));
+// 일일 패키지 횟수와 부채 패키지의 모든 경우를 견줘 가장 싼 것을 고른다
+function plan(s,gi,T){
+ const have=s.free+s.paid+s.inc;let b=null;
+ for(const c of FC)for(let k=0;k<=s.pk;k++){
+  if(b&&c.cost>b.cost)break;
+  const r=need(s,gi,k,c.fan);if(r.usePk<k)break;
+  const f=T.find(Math.max(0,r.net-r.get-have-c.dia),Math.max(0,k*200-s.paid));if(!f)continue;
+  const cost=c.cost+f.cost;if(!b||cost<b.cost||cost==b.cost&&r.net<b.r.net)b={cost,r,c,f}}
+ const best=b&&{cost:b.cost,r:b.r,list:[...b.c.list,...T.list(b.f.cell)]},base=need(s,gi,b?b.r.usePk:Math.min(s.pk,Math.floor(s.paid/200))),own=have+base.get,short=base.net-own;
+ // 전체 개수는 충분한데 일일 패키지용 유료 다이아만 모자란 경우
+ return{own,base,best,short,po:short<=0&&best&&best.cost?base.usePk*200-s.paid:0}}
 const lab=d=>{const x=new Date(d);return`${x.getUTCMonth()+1}월 ${x.getUTCDate()}일 (${'일월화수목금토'[x.getUTCDay()]})`};
 function cal(){
  const[y,m]=cm.split('-').map(Number),f=cm+'-01',off=new Date(f).getUTCDay(),N=new Date(Date.UTC(y,m,0)).getUTCDate(),t=today();
@@ -196,16 +214,18 @@ const gain=(it,q)=>{const k=it[0],f=(...a)=>a.filter(x=>x[1]).map(([t,v])=>[t,v*
 const show=l=>`<em>${l.map(([t,v])=>`<i>${t} <b>${n(v)}</b></i>`).join('')}</em>`;
 const sum=B=>{const m={};B.list.forEach(([it,q])=>gain(it,q).forEach(([t,v])=>{if(!t.startsWith('매일'))m[t]=(m[t]||0)+v}));if(B.r.usePk)m['부채']=(m['부채']||0)+B.r.usePk*20;return Object.entries(m)};
 const daily=B=>B.r.usePk?`<li><span>매일 일일 패키지 × ${B.r.usePk}번${show([['부채',B.r.usePk*20]])}</span><span>유료 ${n(B.r.usePk*200)}개</span></li>`:'';
-// 입력칸 모양만 갱신 (계산은 계산하기를 누를 때)
+// 입력칸 모양만 갱신
 function ui(s){cal();$('wtd').hidden=s.before||s.over;$('left').textContent=s.over?'종료된 기간이에요.':'';
  SH.forEach(x=>$('c'+x[0]).textContent=n(s['f'+x[0]]?x[1]:x[3])+'개')}
 function draw(){
  const o=vals(),s=parse(o);ui(s);document.body.classList.remove('old');
- const gi=+s.goal,P=plan(s,gi),r=P.base,short=r.net-P.own,g=G[gi][0];
- 
- $('r1').textContent=!r.left?`${g} 포인트 달성`:short>0?`${g}까지 부족한 다이아`:`${g} 하고 남는 다이아`;
- $('r2').textContent=n(Math.abs(short));
- $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>${s.x1||s.x2?`<span>받을 다이아<b>${n(s.inc+r.get)}</b></span>`:''}`;
+ const gi=+s.goal,T=mkTable(s),P=plan(s,gi,T),r=P.base,short=P.short,g=G[gi][0];
+ // 끝난 이벤트에는 구매를 권하지 않는다
+ $('sb').hidden=$('sw').hidden=s.over;document.querySelector('.lv').hidden=s.over;
+ if(s.over){$('ds').hidden=true;$('r1').textContent='이 이벤트는 끝났어요';$('r2').textContent='종료';$('r3').innerHTML='<span>새 이벤트 기간을 골라 주세요</span>';return o}
+ $('r1').textContent=!r.left?`${g} 포인트 달성`:P.po?`${g}까지 부족한 유료 다이아`:short>0?`${g}까지 부족한 다이아`:`${g} 하고 남는 다이아`;
+ $('r2').textContent=n(P.po||Math.abs(short));
+ $('r3').innerHTML=!r.left?'':`<span>필요한 다이아<b>${n(r.net)}</b></span><span>가진 다이아<b>${n(s.free+s.paid)}</b></span>${s.inc+r.get?`<span>받을 다이아<b>${n(s.inc+r.get)}</b></span>`:''}`;
  const f=r.net?Math.min(1,P.own/r.net):1;$('lv').style.width=f*100+'%';
  const B=P.best;
  $('buy').innerHTML=!B?'<p>살 수 있는 상품으로는 채울 수 없어요.</p>':!B.cost?`<ul>${daily(B)}</ul><div class="big">추가 결제 없음</div>`:
@@ -216,28 +236,31 @@ function draw(){
  if(!$('ds').hidden){$('dp').textContent=man(r.left/D);$('dr').textContent=`하루 약 ${n(Math.ceil(r.left/D/s.p))}회`;
   $('dl').style.gridTemplateRows=`repeat(${Math.ceil(D/2)},auto)`;
   $('dl').innerHTML=Array.from({length:D},(_,i)=>{const d=add(d0,i),x=new Date(d);return`<li><span>${x.getUTCMonth()+1}/${x.getUTCDate()} ${'일월화수목금토'[x.getUTCDay()]}</span><b>${man(Math.min(goal,s.cur+r.left*(i+1)/D))}</b></li>`}).join('')}
- $('steps').innerHTML=G.map((x,i)=>{const q=plan(s,i),w=q.base.net?Math.min(100,q.own/q.base.net*100):100;return`<div class="st${w>=100?' ok':''}"><b>${x[0]}</b><i><u style="width:${w}%"></u></i><span>${!q.base.left?'달성':n(q.base.net)+'개'}<br>${!q.best?'한도 초과':q.best.cost?'+'+n(q.best.cost)+'원':'가능'}</span></div>`}).join('');
+ $('steps').innerHTML=G.map((x,i)=>{const q=plan(s,i,T),w=q.base.net?Math.min(100,q.own/q.base.net*100):100;return`<div class="st${q.best&&!q.best.cost?' ok':''}"><b>${x[0]}</b><i><u style="width:${w}%"></u></i><span>${!q.base.left?'달성':n(q.base.net)+'개'}<br>${!q.best?'한도 초과':q.best.cost?'+'+n(q.best.cost)+'원':'가능'}</span></div>`}).join('');
  const op=[...document.querySelectorAll('#why details')].map(x=>x.open),chg=(r.net-r.usePk*200)/20;
  const Q=[['필요한 MP',n(r.mp),[[`스케줄 ${n(r.runs)}회 × 3MP`,n(r.mp)],['현재 + 자연 회복',n(Math.min(r.nat,r.mp))],['가진 부채',n(s.fans)],['다이아 소비 보너스 부채',n(r.bf)],...(r.stF?[['스탬프 부채',n(r.stF)]]:[]),[`일일 패키지 ${r.usePk}번의 부채`,n(r.usePk*20)],['다이아로 채울 MP',n(chg)]]],
   ['필요한 다이아',n(r.net),[[`MP 충전 ${n(chg)} × 20개`,n(chg*20)],[`일일 패키지 ${r.usePk}번 × 200개`,n(r.usePk*200)]]],
   ['가진 다이아',(s.free+s.paid?'−':'')+n(s.free+s.paid),[['무료',n(s.free)],['유료',n(s.paid)]]],
   ['기간 중 생일 다이아',(s.bn.length?'−':'')+n(350*s.bn.length),s.bn.length?s.bn.map(x=>[x,'350']):[['기간 중 생일 없음','0']]],
   ...(s.x1?[['이벤트 보상','−'+n(r.get),[['포인트 보상',n(r.ev[0])],['첫 클리어',n(r.ev[1])],['스탬프·소비 보너스',n(r.ev[2])]]]]:[]),
-  ...(s.x2?[['일일·주간 보상','−'+n(s.reg[0]+s.reg[1]+s.reg[2]),[['일일 콘텐츠',n(s.reg[0])],['길드·공유 보상',n(s.reg[1])],...(s.reg[2]?[['이용 중인 다이아 멤버십',n(s.reg[2])]]:[])]]]:[])];
- $('why').innerHTML=Q.map(([t,v,l],i)=>`<details${op[i]?' open':''}><summary><span>${t}</span><b>${v}</b></summary><ul>${l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul></details>`).join('')+`<div class="tot"><span>${short>0?'부족한 다이아':'남는 다이아'}</span><b>${n(Math.abs(short))}</b></div>`;
+  ...(s.x2?[['일일·주간 보상','−'+n(s.reg[0]+s.reg[1]),[['일일 콘텐츠',n(s.reg[0])],['길드·공유 보상',n(s.reg[1])]]]]:[]),
+  ...(s.reg[2]?[['이용 중인 다이아 멤버십','−'+n(s.reg[2]),[[`매일 150개 × ${s.reg[2]/150}일`,n(s.reg[2])]]]]:[])];
+ $('why').innerHTML=Q.map(([t,v,l],i)=>`<details${op[i]?' open':''}><summary><span>${t}</span><b>${v}</b></summary><ul>${l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul></details>`).join('')+`<div class="tot"><span>${P.po?'부족한 유료 다이아':short>0?'부족한 다이아':'남는 다이아'}</span><b>${n(P.po||Math.abs(short))}</b></div>`;
  return o}
 const K='sched-calc-v3',DEF=vals(),save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch{}};
-const start=d=>{let o=d&&d.goal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(K));if(!o&&(o=JSON.parse(localStorage.getItem('sched-calc-v2'))))SH.forEach(x=>delete o['f'+x[0]])}catch{}if(o)put(o);draw()};
-const edit=()=>{const o=vals();save(o);ui(parse(o));document.body.classList.add('old')};
+const start=d=>{let o=d&&d.goal?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(K));if(!o&&(o=JSON.parse(localStorage.getItem('sched-calc-v2'))))SH.forEach(x=>delete o['f'+x[0]])}catch{}if(o)put(o);draw();ok()};
+// 입력을 멈추면 바로 계산. 1회 포인트가 범위를 벗어나면 이전 결과를 흐리게 둔다
+let tm;const ok=()=>{const v=+$('pt').value,g=v>=100&&v<=9999;$('pe').hidden=g;$('pt').setAttribute('aria-invalid',!g);if(!g)document.body.classList.add('old');return g};
+const edit=()=>{ui(parse(vals()));clearTimeout(tm);tm=setTimeout(()=>{if(ok())save(draw())},300)};
 $('fm').addEventListener('input',edit);
-$('fm').addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('fm').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);if(!ok()){$('pt').focus();return}document.activeElement?.blur();save(draw());scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('pm').addEventListener('click',()=>mv(-1));$('nm').addEventListener('click',()=>mv(1));
 $('bs').addEventListener('click',()=>{pick='s';cm=S.slice(0,7);cal()});$('be').addEventListener('click',()=>{pick='e';cm=E.slice(0,7);cal()});
 $('days').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;
  if(pick=='s'||d<S){S=d;E=add(d,11);pick='e'}else{E=diff(S,d)>30?add(S,30):d;pick='s'}
  edit();document.querySelector(`[data-d="${d}"]`)?.focus()});
 document.addEventListener('visibilitychange',()=>document.hidden||document.body.classList.contains('old')||draw());
-$('rs').addEventListener('click',()=>{put({...DEF,start:add(today(),1),end:add(today(),12)});pick='s';save(draw())});
+$('rs').addEventListener('click',()=>{put({...DEF,start:add(today(),1),end:add(today(),12)});pick='s';clearTimeout(tm);ok();save(draw())});
 const H=window.claude?.hot;H?.snapshot?.(vals);draw();H?.ready?H.ready(start):start(H?.data);
 }</script>
 </body></html>
